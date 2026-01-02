@@ -4,7 +4,7 @@ const keyMap = [
     { note: 'C2', key: '1' }, { note: 'C#2', key: '!' }, { note: 'D2', key: '2' }, { note: 'D#2', key: '@' },
     { note: 'E2', key: '3' }, { note: 'F2', key: '4' }, { note: 'F#2', key: '$' }, { note: 'G2', key: '5' },
     { note: 'G#2', key: '%' }, { note: 'A2', key: '6' }, { note: 'A#2', key: '^' }, { note: 'B2', key: '7' },
-    
+
     // Octave 3
     { note: 'C3', key: '8' }, { note: 'C#3', key: '*' }, { note: 'D3', key: '9' }, { note: 'D#3', key: '(' },
     { note: 'E3', key: '0' }, { note: 'F3', key: 'q' }, { note: 'F#3', key: 'Q' }, { note: 'G3', key: 'w' },
@@ -37,7 +37,10 @@ let audioContextStarted = false;
 // DOM Elements
 const pianoContainer = document.getElementById('piano-keys');
 const sustainToggle = document.getElementById('sustain-toggle');
-const labelsToggle = document.getElementById('labels-toggle');
+const noteLabelsToggle = document.getElementById('note-labels-toggle');
+const keyLabelsToggle = document.getElementById('key-labels-toggle');
+const highlightToggle = document.getElementById('highlight-toggle');
+const displayModeToggle = document.getElementById('display-mode-toggle');
 const lastKeyDisplay = document.getElementById('last-key-display');
 const startBtn = document.getElementById('start-btn');
 const overlay = document.getElementById('start-overlay');
@@ -48,6 +51,12 @@ keyMap.forEach(item => {
     keyToNoteMap[item.key] = item.note;
 });
 
+// UI State
+let showNoteLabels = true;
+let showKeyLabels = true;
+let orangeMode = false;
+let displayShowKey = true; // true = show key (e.g. 't'), false = show note (e.g. 'C4')
+
 // Initialize UI
 function initUI() {
     keyMap.forEach(item => {
@@ -56,28 +65,24 @@ function initUI() {
         keyEl.className = `key ${isSharp ? 'black' : 'white'}`;
         keyEl.dataset.note = item.note;
         keyEl.dataset.key = item.key;
-        
+
         // Labels
         const labelContainer = document.createElement('div');
         labelContainer.className = 'key-label-container';
-        
+
         const noteLabel = document.createElement('div');
         noteLabel.className = 'note-label';
         noteLabel.textContent = item.note;
-        
-        const bindingLabel = document.createElement('div');
-        bindingLabel.className = 'keybinding-label';
-        
-        // Format binding label for display
-        const displayKey = item.key === ' ' ? 'SPC' : item.key;
+
         const bindingSpan = document.createElement('span');
         bindingSpan.className = 'key-binding-label';
+        const displayKey = item.key === ' ' ? 'SPC' : item.key;
         bindingSpan.textContent = displayKey;
 
         labelContainer.appendChild(noteLabel);
         labelContainer.appendChild(bindingSpan);
         keyEl.appendChild(labelContainer);
-        
+
         // Mouse/Touch events for this key
         keyEl.addEventListener('mousedown', () => playNote(item.note));
         keyEl.addEventListener('mouseup', () => releaseNote(item.note));
@@ -87,110 +92,67 @@ function initUI() {
     });
 }
 
-// Audio Logic
+// Audio Logic initialization remains the same... 
+// (We will reuse the Play/Release logic but need to ensure it's robust)
+
 async function initAudio() {
     if (audioContextStarted) return;
-    
     await Tone.start();
-    
-    // Create a polyphonic synth with a piano-like envelope
     synth = new Tone.PolySynth(Tone.Synth, {
-        oscillator: {
-            type: "triangle"
-        },
-        envelope: {
-            attack: 0.005,
-            decay: 0.1,
-            sustain: 0.3,
-            release: 1
-        }
+        oscillator: { type: "triangle" },
+        envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 1 }
     }).toDestination();
-    
-    // Adjust volume
     synth.volume.value = -5;
-    
     audioContextStarted = true;
     overlay.classList.add('hidden');
 }
 
 function playNote(note) {
     if (!audioContextStarted) return;
-    
-    // Visuals
     const keyEl = document.querySelector(`.key[data-note="${note}"]`);
     if (keyEl) keyEl.classList.add('active');
-    
-    // Audio
     synth.triggerAttack(note);
 }
 
 function releaseNote(note) {
     if (!audioContextStarted) return;
-    
-    // Visuals
     const keyEl = document.querySelector(`.key[data-note="${note}"]`);
     if (keyEl) keyEl.classList.remove('active');
-    
-    // Audio
     if (!sustain) {
         synth.triggerRelease(note);
     } else {
-        // With sustain, we let the release envelope play out longer
-        // However, Tone.PolySynth's triggerRelease uses the envelope release time
-        // To simulate sustain pedal physically, we might delay the release call or extend release time dynamically
-        // Implementation for simple sustain toggle:
-        // We actually want the release to govern the fade out. 
-        // If sustain is ON, we just don't call triggerRelease until sustain is OFF? 
-        // No, standard piano sustain pedal holds the note until the string stops vibrating or pedal is lifted.
-        // For digital synth simplicity: assume 'release' phase of envelope is effectively the decay
-        // We can just lengthen the release time property of the synth when sustain is checked.
         synth.triggerRelease(note);
     }
 }
 
-// Handle Sustain Logic Better
-// When sustain is ON, we want long release. When OFF, short release.
 function updateSustainState() {
     if (!synth) return;
     if (sustain) {
-        synth.set({
-            envelope: { release: 2 } // Longer release
-        });
+        synth.set({ envelope: { release: 2 } });
         sustainToggle.classList.add('active');
         sustainToggle.setAttribute('aria-pressed', 'true');
     } else {
-        synth.set({
-            envelope: { release: 0.5 } // Standard release
-        });
+        synth.set({ envelope: { release: 0.5 } });
         sustainToggle.classList.remove('active');
         sustainToggle.setAttribute('aria-pressed', 'false');
     }
 }
 
 // Global Event Listeners
-const activeNotes = new Set();
-
 window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    
     const key = e.key;
     const note = keyToNoteMap[key];
-    
     if (note) {
-        activeNotes.add(note);
         playNote(note);
-        updateDisplay(key);
+        updateDisplay(key, note);
     }
 });
 
 window.addEventListener('keyup', (e) => {
     const key = e.key;
     const note = keyToNoteMap[key];
-    
-    if (note) {
-        activeNotes.delete(note);
-        releaseNote(note);
-    }
+    if (note) releaseNote(note);
 });
 
 // UI Controls
@@ -201,23 +163,64 @@ sustainToggle.addEventListener('click', () => {
     updateSustainState();
 });
 
-labelsToggle.addEventListener('click', () => {
-    const isShowing = pianoContainer.classList.toggle('hide-labels'); // Logic inverted in CSS check
-    // Actually let's just toggle a class on the container that hides them
-    if (labelsToggle.classList.contains('active')) {
-        labelsToggle.classList.remove('active');
-        labelsToggle.setAttribute('aria-pressed', 'false');
-        pianoContainer.classList.add('hide-labels');
-    } else {
-        labelsToggle.classList.add('active');
-        labelsToggle.setAttribute('aria-pressed', 'true');
-        pianoContainer.classList.remove('hide-labels');
-    }
+noteLabelsToggle.addEventListener('click', () => {
+    showNoteLabels = !showNoteLabels;
+    updateToggleBtn(noteLabelsToggle, showNoteLabels);
+    if (showNoteLabels) pianoContainer.classList.remove('hide-note-labels');
+    else pianoContainer.classList.add('hide-note-labels');
 });
 
-function updateDisplay(key) {
-    lastKeyDisplay.textContent = key;
+keyLabelsToggle.addEventListener('click', () => {
+    showKeyLabels = !showKeyLabels;
+    updateToggleBtn(keyLabelsToggle, showKeyLabels);
+    if (showKeyLabels) pianoContainer.classList.remove('hide-key-labels');
+    else pianoContainer.classList.add('hide-key-labels');
+});
+
+highlightToggle.addEventListener('click', () => {
+    orangeMode = !orangeMode;
+    updateToggleBtn(highlightToggle, orangeMode);
+    if (orangeMode) document.body.classList.add('orange-mode');
+    else document.body.classList.remove('orange-mode');
+});
+
+displayModeToggle.addEventListener('click', () => {
+    displayShowKey = !displayShowKey;
+    // visual state update
+    if (displayShowKey) {
+        displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
+        displayModeToggle.classList.remove('active'); // Style choice? Or keep active logic consistent?
+        // Let's treat 'active' as "Show Note" maybe? Or just use text.
+        // Let's simpler: Toggle creates a boolean flip.
+        // We can make the button look 'active' when it's "Show Note" mode for contrast
+    } else {
+        displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Note';
+    }
+    // Update button visual state to reflect change - let's make it toggle style
+    // Actually, user asked for toggle.
+    // Let's say: OFF = Key (default), ON = Note
+    updateToggleBtn(displayModeToggle, !displayShowKey); // Inverse logic for visual 'active' = 'Note Mode'
+});
+
+function updateToggleBtn(btn, isActive) {
+    if (isActive) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+    } else {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+    }
+}
+
+function updateDisplay(key, note) {
+    // Logic: if displayShowKey is true, show key. Else show note.
+    const text = displayShowKey ? key : note;
+    lastKeyDisplay.textContent = text;
     lastKeyDisplay.classList.add('active');
+
+    // Clear timeout if exists? fast typing might need it.
+    // CSS transition handles smooth fade, but removing class needs delay.
+    // Simple approach:
     setTimeout(() => {
         lastKeyDisplay.classList.remove('active');
     }, 100);
@@ -225,4 +228,11 @@ function updateDisplay(key) {
 
 // Init
 initUI();
-updateSustainState(); 
+// Set initial states
+updateSustainState();
+updateToggleBtn(noteLabelsToggle, showNoteLabels);
+updateToggleBtn(keyLabelsToggle, showKeyLabels);
+updateToggleBtn(highlightToggle, orangeMode);
+// Initial text for display toggle
+displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
+updateToggleBtn(displayModeToggle, false); // Default is Key, so button inactive 

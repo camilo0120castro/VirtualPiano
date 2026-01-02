@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,24 +9,39 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
+
 <body>
     <div class="app-container">
         <header>
             <h1>Virtual Piano</h1>
             <div class="controls">
-                <button id="sustain-toggle" class="control-btn" aria-pressed="false">
+                <button id="sustain-toggle" class="control-btn" aria-pressed="false" title="Sustain">
                     <span class="indicator"></span> Sustain
                 </button>
-                <button id="labels-toggle" class="control-btn active" aria-pressed="true">
-                    <span class="indicator"></span> Show Labels
+                <div class="control-group">
+                    <button id="note-labels-toggle" class="control-btn active" aria-pressed="true"
+                        title="Toggle Note Names">
+                        <span class="indicator"></span> Notes
+                    </button>
+                    <button id="key-labels-toggle" class="control-btn active" aria-pressed="true"
+                        title="Toggle Keyboard Keys">
+                        <span class="indicator"></span> Keys
+                    </button>
+                </div>
+                <button id="highlight-toggle" class="control-btn" aria-pressed="false" title="Use Orange Highlight">
+                    <span class="indicator"></span> Orange
+                </button>
+                <button id="display-mode-toggle" class="control-btn" aria-pressed="false"
+                    title="Toggle Visualizer Mode">
+                    <span class="indicator"></span> Show: Key
                 </button>
             </div>
         </header>
 
         <section class="visualizer">
             <div class="computer-keyboard-display" id="computer-keyboard">
-                 <div class="instruction">Press keys on your keyboard to play</div>
-                 <div class="last-key-display" id="last-key-display"></div>
+                <div class="instruction">Press keys on your keyboard to play</div>
+                <div class="last-key-display" id="last-key-display"></div>
             </div>
         </section>
 
@@ -46,4 +62,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>
