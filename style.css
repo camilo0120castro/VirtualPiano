@@ -66,7 +66,7 @@ h1 {
     padding: 0.5rem 1rem;
     border-radius: 20px;
     cursor: pointer;
-    font-font: inherit;
+    font: inherit;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
@@ -132,7 +132,7 @@ h1 {
 
 /* Piano Keyboard */
 .piano-wrapper {
-    height: 300px;
+    height: 360px;
     /* Fixed height for the piano section */
     overflow-x: auto;
     overflow-y: hidden;
@@ -141,6 +141,10 @@ h1 {
     /* Custom scrollbar */
     scrollbar-width: thin;
     scrollbar-color: var(--surface-color) var(--bg-color);
+    /* Layout Fix: Lift piano keys up from the scrollbar */
+    padding-bottom: 60px;
+    /* Add space at bottom so scrollbar doesn't cover keys */
+
 }
 
 .piano-wrapper::-webkit-scrollbar {
@@ -234,13 +238,13 @@ h1 {
 }
 
 .note-label {
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 600;
 }
 
 .key-binding-label {
-    font-size: 0.8rem;
-    opacity: 0.7;
+    font-size: 1rem;
+    opacity: 0.8;
     text-transform: uppercase;
     font-family: monospace;
     background: rgba(0, 0, 0, 0.1);
@@ -333,12 +337,6 @@ body.orange-mode {
 
 .piano-container.hide-key-labels .key-binding-label {
     opacity: 0;
-}
-
-/* Layout Fix: Lift piano keys up from the scrollbar */
-.piano-wrapper {
-    padding-bottom: 60px;
-    /* Add space at bottom so scrollbar doesn't cover keys */
 }
 
 .piano-container {
