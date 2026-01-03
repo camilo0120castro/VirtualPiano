@@ -169,6 +169,10 @@ h1 {
     /* Allow growing */
     padding: 0 2rem;
     perspective: 1000px;
+    padding-bottom: 20px;
+    /* Additional internal padding if needed */
+    align-items: flex-start;
+    /* Ensure keys stick to top of container */
 }
 
 .key {
@@ -337,11 +341,4 @@ body.orange-mode {
 
 .piano-container.hide-key-labels .key-binding-label {
     opacity: 0;
-}
-
-.piano-container {
-    padding-bottom: 20px;
-    /* Additional internal padding if needed */
-    align-items: flex-start;
-    /* Ensure keys stick to top of container */
 }
