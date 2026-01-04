@@ -249,7 +249,7 @@ h1 {
 .key-binding-label {
     font-size: 1rem;
     opacity: 0.8;
-    text-transform: uppercase;
+    /* text-transform: uppercase; removed to allow case sensitivity */
     font-family: monospace;
     background: rgba(0, 0, 0, 0.1);
     border-radius: 4px;
