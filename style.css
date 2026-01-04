@@ -9,9 +9,8 @@
 
     --key-white-bg: #f0f0f0;
     --key-black-bg: #121212;
-    --key-active-bg: #bb86fc;
+    --key-active-bg: #b5b2b2;
     /* This is specifically for the Piano Keys. It controls the color the keys turn when you press them.*/
-    /* --key-active-bg: #a5a5a5; */
     --key-shadow: rgba(0, 0, 0, 0.3);
 }
 
