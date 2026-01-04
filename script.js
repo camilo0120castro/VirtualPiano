@@ -92,47 +92,91 @@ function initUI() {
     });
 }
 
-// Audio Logic initialization remains the same... 
-// (We will reuse the Play/Release logic but need to ensure it's robust)
+// Initialize Sampler Logic
+function initSampler() {
+    // Disable start button initially
+    startBtn.disabled = true;
+    startBtn.textContent = 'Loading Samples...';
 
+    synth = new Tone.Sampler({
+        urls: {
+            "A0": "A0.mp3",
+            "C1": "C1.mp3",
+            "D#1": "Ds1.mp3",
+            "F#1": "Fs1.mp3",
+            "A1": "A1.mp3",
+            "C2": "C2.mp3",
+            "D#2": "Ds2.mp3",
+            "F#2": "Fs2.mp3",
+            "A2": "A2.mp3",
+            "C3": "C3.mp3",
+            "D#3": "Ds3.mp3",
+            "F#3": "Fs3.mp3",
+            "A3": "A3.mp3",
+            "C4": "C4.mp3",
+            "D#4": "Ds4.mp3",
+            "F#4": "Fs4.mp3",
+            "A4": "A4.mp3",
+            "C5": "C5.mp3",
+            "D#5": "Ds5.mp3",
+            "F#5": "Fs5.mp3",
+            "A5": "A5.mp3",
+            "C6": "C6.mp3",
+            "D#6": "Ds6.mp3",
+            "F#6": "Fs6.mp3",
+            "A6": "A6.mp3",
+            "C7": "C7.mp3"
+        },
+        baseUrl: "https://tonejs.github.io/audio/salamander/",
+        onload: () => {
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start Playing';
+            console.log('Samples loaded');
+        }
+    }).toDestination();
+
+    // Sound Refinement
+    synth.volume.value = -10;
+}
+
+// Start Audio Context
 async function initAudio() {
     if (audioContextStarted) return;
     await Tone.start();
-    synth = new Tone.PolySynth(Tone.Synth, {
-        oscillator: { type: "triangle" },
-        envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 1 }
-    }).toDestination();
-    synth.volume.value = -5;
     audioContextStarted = true;
     overlay.classList.add('hidden');
+    // Ensure sustain state is applied correctly after context start
+    updateSustainState();
 }
 
 function playNote(note) {
-    if (!audioContextStarted) return;
+    if (!audioContextStarted || !synth) return;
     const keyEl = document.querySelector(`.key[data-note="${note}"]`);
     if (keyEl) keyEl.classList.add('active');
+
+    // Sampler triggerAttack
     synth.triggerAttack(note);
 }
 
 function releaseNote(note) {
-    if (!audioContextStarted) return;
+    if (!audioContextStarted || !synth) return;
     const keyEl = document.querySelector(`.key[data-note="${note}"]`);
     if (keyEl) keyEl.classList.remove('active');
-    if (!sustain) {
-        synth.triggerRelease(note);
-    } else {
-        synth.triggerRelease(note);
-    }
+
+    // Sampler triggerRelease
+    synth.triggerRelease(note);
 }
 
 function updateSustainState() {
     if (!synth) return;
     if (sustain) {
-        synth.set({ envelope: { release: 2 } });
+        // For Sampler, we control release time. 2.5s is a good long sustain.
+        synth.release = 2.5;
         sustainToggle.classList.add('active');
         sustainToggle.setAttribute('aria-pressed', 'true');
     } else {
-        synth.set({ envelope: { release: 0.5 } });
+        // Standard release
+        synth.release = 0.8;
         sustainToggle.classList.remove('active');
         sustainToggle.setAttribute('aria-pressed', 'false');
     }
@@ -189,16 +233,10 @@ displayModeToggle.addEventListener('click', () => {
     // visual state update
     if (displayShowKey) {
         displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
-        displayModeToggle.classList.remove('active'); // Style choice? Or keep active logic consistent?
-        // Let's treat 'active' as "Show Note" maybe? Or just use text.
-        // Let's simpler: Toggle creates a boolean flip.
-        // We can make the button look 'active' when it's "Show Note" mode for contrast
     } else {
         displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Note';
     }
-    // Update button visual state to reflect change - let's make it toggle style
-    // Actually, user asked for toggle.
-    // Let's say: OFF = Key (default), ON = Note
+    // Update button visual state to reflect change
     updateToggleBtn(displayModeToggle, !displayShowKey); // Inverse logic for visual 'active' = 'Note Mode'
 });
 
@@ -218,9 +256,7 @@ function updateDisplay(key, note) {
     lastKeyDisplay.textContent = text;
     lastKeyDisplay.classList.add('active');
 
-    // Clear timeout if exists? fast typing might need it.
-    // CSS transition handles smooth fade, but removing class needs delay.
-    // Simple approach:
+    // Clear timeout
     setTimeout(() => {
         lastKeyDisplay.classList.remove('active');
     }, 100);
@@ -228,6 +264,7 @@ function updateDisplay(key, note) {
 
 // Init
 initUI();
+initSampler(); // Start loading samples immediately
 // Set initial states
 updateSustainState();
 updateToggleBtn(noteLabelsToggle, showNoteLabels);
@@ -235,4 +272,5 @@ updateToggleBtn(keyLabelsToggle, showKeyLabels);
 updateToggleBtn(highlightToggle, orangeMode);
 // Initial text for display toggle
 displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
-updateToggleBtn(displayModeToggle, false); // Default is Key, so button inactive 
+updateToggleBtn(displayModeToggle, false);
+
