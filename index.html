@@ -31,6 +31,9 @@
                 <button id="highlight-toggle" class="control-btn" aria-pressed="false" title="Use Orange Highlight">
                     <span class="indicator"></span> Orange
                 </button>
+                <button id="remap-btn" class="control-btn" title="Remap Keys">
+                    <span class="indicator"></span> Remap Keys
+                </button>
                 <button id="display-mode-toggle" class="control-btn" aria-pressed="false"
                     title="Toggle Visualizer Mode">
                     <span class="indicator"></span> Show: Key
@@ -61,6 +64,24 @@
             <h2>Welcome to Virtual Piano</h2>
             <p>Click anywhere to enable audio</p>
             <button id="start-btn">Start Playing</button>
+        </div>
+    </div>
+
+    <div id="remap-overlay" class="overlay hidden">
+        <div class="overlay-content remap-modal">
+            <h2>Key Bindings</h2>
+            <div class="remap-container">
+                <div class="remap-list" id="remap-list">
+                    <!-- Javascript will populate this -->
+                </div>
+            </div>
+            <div class="remap-actions">
+                <button id="remap-reset-btn" class="control-btn">Reset to Default</button>
+                <div class="action-group">
+                    <button id="remap-cancel-btn" class="control-btn">Cancel</button>
+                    <button id="remap-save-btn" class="control-btn active">Save Changes</button>
+                </div>
+            </div>
         </div>
     </div>
 

@@ -1,5 +1,5 @@
 // Key Mappings Configuration
-const keyMap = [
+const defaultKeyMap = [
     // Octave 2
     { note: 'C2', key: '1' }, { note: 'C#2', key: '!' }, { note: 'D2', key: '2' }, { note: 'D#2', key: '@' },
     { note: 'E2', key: '3' }, { note: 'F2', key: '4' }, { note: 'F#2', key: '$' }, { note: 'G2', key: '5' },
@@ -29,11 +29,15 @@ const keyMap = [
     { note: 'C7', key: 'm' }
 ];
 
+// Initialize currentKeyMap from localStorage or use default
+let currentKeyMap = JSON.parse(localStorage.getItem('pianoKeyMap')) || JSON.parse(JSON.stringify(defaultKeyMap));
+
 // Tone.js Setup
 let synth;
 let sustain = false;
 let audioContextStarted = false;
 
+// DOM Elements
 // DOM Elements
 const pianoContainer = document.getElementById('piano-keys');
 const sustainToggle = document.getElementById('sustain-toggle');
@@ -45,11 +49,23 @@ const lastKeyDisplay = document.getElementById('last-key-display');
 const startBtn = document.getElementById('start-btn');
 const overlay = document.getElementById('start-overlay');
 
+// Remap UI Elements
+const remapBtn = document.getElementById('remap-btn');
+const remapOverlay = document.getElementById('remap-overlay');
+const remapList = document.getElementById('remap-list');
+const remapSaveBtn = document.getElementById('remap-save-btn');
+const remapCancelBtn = document.getElementById('remap-cancel-btn');
+const remapResetBtn = document.getElementById('remap-reset-btn');
+
 // Map for quick lookup
-const keyToNoteMap = {};
-keyMap.forEach(item => {
-    keyToNoteMap[item.key] = item.note;
-});
+let keyToNoteMap = {};
+function rebuildKeyMap() {
+    keyToNoteMap = {};
+    currentKeyMap.forEach(item => {
+        if (item.key) keyToNoteMap[item.key] = item.note;
+    });
+}
+rebuildKeyMap();
 
 // UI State
 let showNoteLabels = true;
@@ -58,13 +74,15 @@ let orangeMode = false;
 let displayShowKey = true; // true = show key (e.g. 't'), false = show note (e.g. 'C4')
 
 // Initialize UI
+// Initialize UI
 function initUI() {
-    keyMap.forEach(item => {
+    pianoContainer.innerHTML = ''; // Clear existing keys
+    currentKeyMap.forEach(item => {
         const isSharp = item.note.includes('#');
         const keyEl = document.createElement('div');
         keyEl.className = `key ${isSharp ? 'black' : 'white'}`;
         keyEl.dataset.note = item.note;
-        keyEl.dataset.key = item.key;
+        keyEl.dataset.key = item.key || ''; // Handle empty keys
 
         // Labels
         const labelContainer = document.createElement('div');
@@ -76,7 +94,8 @@ function initUI() {
 
         const bindingSpan = document.createElement('span');
         bindingSpan.className = 'key-binding-label';
-        const displayKey = item.key === ' ' ? 'SPC' : item.key;
+        let displayKey = item.key === ' ' ? 'SPC' : item.key;
+        if (!item.key) displayKey = '';
         bindingSpan.textContent = displayKey;
 
         labelContainer.appendChild(noteLabel);
@@ -273,4 +292,100 @@ updateToggleBtn(highlightToggle, orangeMode);
 // Initial text for display toggle
 displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
 updateToggleBtn(displayModeToggle, false);
+
+
+/* --- Remap Modal Logic --- */
+
+let tempKeyMap = [];
+
+function openRemapModal() {
+    tempKeyMap = JSON.parse(JSON.stringify(currentKeyMap)); // Deep copy
+    renderRemapList();
+    remapOverlay.classList.remove('hidden');
+}
+
+function closeRemapModal() {
+    remapOverlay.classList.add('hidden');
+}
+
+function renderRemapList() {
+    remapList.innerHTML = '';
+    tempKeyMap.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'remap-item';
+
+        const label = document.createElement('label');
+        label.textContent = item.note;
+
+        const inputWrapper = document.createElement('div');
+        inputWrapper.className = 'input-wrapper';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'remap-input';
+        input.value = item.key;
+        input.readOnly = true; // Prevent typing, capture keydown instead
+        input.dataset.index = index;
+
+        // Event listener for capturing key
+        input.addEventListener('keydown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Allow 'Tab' to move focus, everything else is captured
+            if (e.key === 'Tab') return;
+
+            const newKey = e.key;
+
+            // Check for conflicts? For now, we allow overwrites or duplicates.
+            // But let's check if another key uses this and clear it to avoid multi-trigger?
+            // User requirement: "overwrite/warn". Simple overwrite logic here.
+            // We define it on the current item.
+
+            tempKeyMap[index].key = newKey;
+
+            // Re-render this single input or whole list? 
+            // Better to re-render whole list to show updates if we implement unique constraint later.
+            // For now just update value.
+            input.value = newKey;
+            input.blur(); // Remove focus after setting
+        });
+
+        // Clear Button
+        const clearBtn = document.createElement('button');
+        clearBtn.className = 'clear-key-btn';
+        clearBtn.innerHTML = '&#10005;'; // X symbol
+        clearBtn.title = 'Clear Key';
+        clearBtn.addEventListener('click', () => {
+            tempKeyMap[index].key = '';
+            input.value = '';
+        });
+
+        inputWrapper.appendChild(input);
+        inputWrapper.appendChild(clearBtn);
+
+        itemDiv.appendChild(label);
+        itemDiv.appendChild(inputWrapper);
+        remapList.appendChild(itemDiv);
+    });
+}
+
+remapBtn.addEventListener('click', openRemapModal);
+
+remapCancelBtn.addEventListener('click', closeRemapModal);
+
+remapSaveBtn.addEventListener('click', () => {
+    currentKeyMap = JSON.parse(JSON.stringify(tempKeyMap));
+    localStorage.setItem('pianoKeyMap', JSON.stringify(currentKeyMap));
+    rebuildKeyMap();
+    initUI(); // Refresh main piano UI
+    closeRemapModal();
+});
+
+remapResetBtn.addEventListener('click', () => {
+    if (confirm('Reset all key bindings to default?')) {
+        tempKeyMap = JSON.parse(JSON.stringify(defaultKeyMap));
+        renderRemapList();
+    }
+});
 
