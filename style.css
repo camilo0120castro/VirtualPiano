@@ -144,9 +144,6 @@ h1 {
     /* Custom scrollbar */
     scrollbar-width: thin;
     scrollbar-color: var(--surface-color) var(--bg-color);
-    /* Layout Fix: Lift piano keys up from the scrollbar */
-    padding-bottom: 60px;
-    /* Add space at bottom so scrollbar doesn't cover keys */
 
 }
 
@@ -344,4 +341,17 @@ body.orange-mode {
 
 .piano-container.hide-key-labels .key-binding-label {
     opacity: 0;
+}
+
+/* Wrist Rest */
+.wrist-rest {
+    height: 60px;
+    width: 100%;
+    background-color: #1a1a1a;
+    border-top: 4px solid var(--primary-color);
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.5);
+    flex-shrink: 0;
+    z-index: 20;
+    position: relative;
+    /* Ensure it sits above background if needed */
 }
