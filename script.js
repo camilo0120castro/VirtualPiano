@@ -335,6 +335,9 @@ function renderRemapList() {
             // Allow 'Tab' to move focus, everything else is captured
             if (e.key === 'Tab') return;
 
+            const blacklist = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'Enter', 'Backspace', 'Delete'];
+            if (blacklist.includes(e.key)) return;
+
             const newKey = e.key;
 
             tempKeyMap[index].key = newKey;
