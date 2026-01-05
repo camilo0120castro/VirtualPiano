@@ -453,6 +453,27 @@ body.orange-mode {
     animation: shake 0.3s cubic-bezier(.36, .07, .19, .97) both;
 }
 
+.remap-item.search-highlight {
+    background-color: rgba(3, 218, 198, 0.4);
+    transition: background-color 0.5s ease;
+    animation: highlight-pulse 1.5s ease-out forwards;
+}
+
+@keyframes highlight-pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+        background-color: var(--surface-light);
+    }
+}
+
 @keyframes shake {
 
     10%,

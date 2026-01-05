@@ -414,3 +414,45 @@ remapResetBtn.addEventListener('click', () => {
     }
 });
 
+// "Press to Find" Logic
+window.addEventListener('keydown', (e) => {
+    // Only run if modal is open
+    if (remapOverlay.classList.contains('hidden')) return;
+
+    // Safety Guard: Don't interfere if user is typing in an input
+    if (document.activeElement.tagName === 'INPUT') return;
+
+    const pressedKey = e.key;
+
+    // Find the input with this value
+    const inputs = document.querySelectorAll('.remap-input');
+    let foundInput = null;
+
+    // Simple loop to find exact match
+    for (let inp of inputs) {
+        if (inp.value === pressedKey) {
+            foundInput = inp;
+            break;
+        }
+    }
+
+    if (foundInput) {
+        e.preventDefault();
+        const row = foundInput.closest('.remap-item');
+
+        // Scroll into view
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Highlight visual feedback
+        // Remove class first to reset animation if triggered rapidly
+        row.classList.remove('search-highlight');
+        void row.offsetWidth; // Trigger reflow
+        row.classList.add('search-highlight');
+
+        // Clean up class after animation (optional, but good practice)
+        setTimeout(() => {
+            row.classList.remove('search-highlight');
+        }, 1500);
+    }
+});
+
