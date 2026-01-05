@@ -337,18 +337,12 @@ function renderRemapList() {
 
             const newKey = e.key;
 
-            // Check for conflicts? For now, we allow overwrites or duplicates.
-            // But let's check if another key uses this and clear it to avoid multi-trigger?
-            // User requirement: "overwrite/warn". Simple overwrite logic here.
-            // We define it on the current item.
-
             tempKeyMap[index].key = newKey;
 
-            // Re-render this single input or whole list? 
-            // Better to re-render whole list to show updates if we implement unique constraint later.
-            // For now just update value.
             input.value = newKey;
             input.blur(); // Remove focus after setting
+
+            validateConflicts();
         });
 
         // Clear Button
@@ -359,6 +353,7 @@ function renderRemapList() {
         clearBtn.addEventListener('click', () => {
             tempKeyMap[index].key = '';
             input.value = '';
+            validateConflicts();
         });
 
         inputWrapper.appendChild(input);
@@ -370,11 +365,41 @@ function renderRemapList() {
     });
 }
 
+function validateConflicts() {
+    const inputs = document.querySelectorAll('.remap-input');
+    // Clear all conflicts first
+    inputs.forEach(inp => inp.classList.remove('conflict'));
+
+    const keyCounts = {};
+    // Count occurrences
+    inputs.forEach(inp => {
+        const val = inp.value;
+        if (val) { // Ignore empty keys
+            keyCounts[val] = (keyCounts[val] || 0) + 1;
+        }
+    });
+
+    // Mark conflicts
+    inputs.forEach(inp => {
+        const val = inp.value;
+        if (val && keyCounts[val] > 1) {
+            inp.classList.add('conflict');
+        }
+    });
+}
+
 remapBtn.addEventListener('click', openRemapModal);
 
 remapCancelBtn.addEventListener('click', closeRemapModal);
 
 remapSaveBtn.addEventListener('click', () => {
+    // Check conflicts
+    const conflicts = document.querySelectorAll('.remap-input.conflict');
+    if (conflicts.length > 0) {
+        alert("Please resolve duplicate keys before saving.");
+        return;
+    }
+
     currentKeyMap = JSON.parse(JSON.stringify(tempKeyMap));
     localStorage.setItem('pianoKeyMap', JSON.stringify(currentKeyMap));
     rebuildKeyMap();
