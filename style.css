@@ -309,6 +309,19 @@ body.orange-mode {
     opacity: 0;
 }
 
+.solfaggio-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent-gold);
+    /* Distinct color */
+    opacity: 0.9;
+    margin-bottom: 2px;
+}
+
+.piano-container.hide-solfaggio-labels .solfaggio-label {
+    opacity: 0;
+}
+
 .hide-labels .key-label-container {
     opacity: 0;
 }

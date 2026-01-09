@@ -43,6 +43,7 @@ const pianoContainer = document.getElementById('piano-keys');
 const sustainToggle = document.getElementById('sustain-toggle');
 const noteLabelsToggle = document.getElementById('note-labels-toggle');
 const keyLabelsToggle = document.getElementById('key-labels-toggle');
+const solfaggioToggle = document.getElementById('solfaggio-toggle');
 const highlightToggle = document.getElementById('highlight-toggle');
 const displayModeToggle = document.getElementById('display-mode-toggle');
 const lastKeyDisplay = document.getElementById('last-key-display');
@@ -70,6 +71,7 @@ rebuildKeyMap();
 // UI State
 let showNoteLabels = true;
 let showKeyLabels = true;
+let showSolfaggio = false;
 let orangeMode = false;
 let displayShowKey = true; // true = show key (e.g. 't'), false = show note (e.g. 'C4')
 
@@ -79,6 +81,7 @@ function saveSettings() {
         sustain,
         showNoteLabels,
         showKeyLabels,
+        showSolfaggio,
         orangeMode,
         displayShowKey
     };
@@ -93,6 +96,7 @@ function loadSettings() {
             if (typeof settings.sustain === 'boolean') sustain = settings.sustain;
             if (typeof settings.showNoteLabels === 'boolean') showNoteLabels = settings.showNoteLabels;
             if (typeof settings.showKeyLabels === 'boolean') showKeyLabels = settings.showKeyLabels;
+            if (typeof settings.showSolfaggio === 'boolean') showSolfaggio = settings.showSolfaggio;
             if (typeof settings.orangeMode === 'boolean') orangeMode = settings.orangeMode;
             if (typeof settings.displayShowKey === 'boolean') displayShowKey = settings.displayShowKey;
         } catch (e) {
@@ -120,6 +124,10 @@ function initUI() {
         noteLabel.className = 'note-label';
         noteLabel.textContent = item.note;
 
+        const solfaggioLabel = document.createElement('div');
+        solfaggioLabel.className = 'solfaggio-label';
+        solfaggioLabel.textContent = getSolfaggioName(item.note);
+
         const bindingSpan = document.createElement('span');
         bindingSpan.className = 'key-binding-label';
         let displayKey = item.key === ' ' ? 'SPC' : item.key;
@@ -127,6 +135,7 @@ function initUI() {
         bindingSpan.textContent = displayKey;
 
         labelContainer.appendChild(noteLabel);
+        labelContainer.appendChild(solfaggioLabel);
         labelContainer.appendChild(bindingSpan);
         keyEl.appendChild(labelContainer);
 
@@ -271,6 +280,14 @@ keyLabelsToggle.addEventListener('click', () => {
     saveSettings();
 });
 
+solfaggioToggle.addEventListener('click', () => {
+    showSolfaggio = !showSolfaggio;
+    updateToggleBtn(solfaggioToggle, showSolfaggio);
+    if (showSolfaggio) pianoContainer.classList.remove('hide-solfaggio-labels');
+    else pianoContainer.classList.add('hide-solfaggio-labels');
+    saveSettings();
+});
+
 highlightToggle.addEventListener('click', () => {
     orangeMode = !orangeMode;
     updateToggleBtn(highlightToggle, orangeMode);
@@ -329,6 +346,11 @@ updateToggleBtn(keyLabelsToggle, showKeyLabels);
 // Apply initial visual state for key labels
 if (showKeyLabels) pianoContainer.classList.remove('hide-key-labels');
 else pianoContainer.classList.add('hide-key-labels');
+
+updateToggleBtn(solfaggioToggle, showSolfaggio);
+// Apply initial visual state for solfaggio labels
+if (showSolfaggio) pianoContainer.classList.remove('hide-solfaggio-labels');
+else pianoContainer.classList.add('hide-solfaggio-labels');
 
 updateToggleBtn(highlightToggle, orangeMode);
 // Apply initial visual state for orange mode
@@ -509,3 +531,20 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
+
+function getSolfaggioName(note) {
+    // Note format: "C4", "F#3", etc.
+    const base = note.replace(/[0-9]/g, ''); // Remove octave number
+
+    const map = {
+        'C': 'Do', 'C#': 'Do#',
+        'D': 'Re', 'D#': 'Re#',
+        'E': 'Mi',
+        'F': 'Fa', 'F#': 'Fa#',
+        'G': 'Sol', 'G#': 'Sol#',
+        'A': 'La', 'A#': 'La#',
+        'B': 'Si'
+    };
+
+    return map[base] || '';
+}
