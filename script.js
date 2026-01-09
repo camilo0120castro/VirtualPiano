@@ -73,6 +73,34 @@ let showKeyLabels = true;
 let orangeMode = false;
 let displayShowKey = true; // true = show key (e.g. 't'), false = show note (e.g. 'C4')
 
+// Settings Management
+function saveSettings() {
+    const settings = {
+        sustain,
+        showNoteLabels,
+        showKeyLabels,
+        orangeMode,
+        displayShowKey
+    };
+    localStorage.setItem('pianoSettings', JSON.stringify(settings));
+}
+
+function loadSettings() {
+    const saved = localStorage.getItem('pianoSettings');
+    if (saved) {
+        try {
+            const settings = JSON.parse(saved);
+            if (typeof settings.sustain === 'boolean') sustain = settings.sustain;
+            if (typeof settings.showNoteLabels === 'boolean') showNoteLabels = settings.showNoteLabels;
+            if (typeof settings.showKeyLabels === 'boolean') showKeyLabels = settings.showKeyLabels;
+            if (typeof settings.orangeMode === 'boolean') orangeMode = settings.orangeMode;
+            if (typeof settings.displayShowKey === 'boolean') displayShowKey = settings.displayShowKey;
+        } catch (e) {
+            console.error('Failed to load settings', e);
+        }
+    }
+}
+
 // Initialize UI
 // Initialize UI
 function initUI() {
@@ -224,6 +252,7 @@ startBtn.addEventListener('click', initAudio);
 sustainToggle.addEventListener('click', () => {
     sustain = !sustain;
     updateSustainState();
+    saveSettings();
 });
 
 noteLabelsToggle.addEventListener('click', () => {
@@ -231,6 +260,7 @@ noteLabelsToggle.addEventListener('click', () => {
     updateToggleBtn(noteLabelsToggle, showNoteLabels);
     if (showNoteLabels) pianoContainer.classList.remove('hide-note-labels');
     else pianoContainer.classList.add('hide-note-labels');
+    saveSettings();
 });
 
 keyLabelsToggle.addEventListener('click', () => {
@@ -238,6 +268,7 @@ keyLabelsToggle.addEventListener('click', () => {
     updateToggleBtn(keyLabelsToggle, showKeyLabels);
     if (showKeyLabels) pianoContainer.classList.remove('hide-key-labels');
     else pianoContainer.classList.add('hide-key-labels');
+    saveSettings();
 });
 
 highlightToggle.addEventListener('click', () => {
@@ -245,6 +276,7 @@ highlightToggle.addEventListener('click', () => {
     updateToggleBtn(highlightToggle, orangeMode);
     if (orangeMode) document.body.classList.add('orange-mode');
     else document.body.classList.remove('orange-mode');
+    saveSettings();
 });
 
 displayModeToggle.addEventListener('click', () => {
@@ -257,6 +289,7 @@ displayModeToggle.addEventListener('click', () => {
     }
     // Update button visual state to reflect change
     updateToggleBtn(displayModeToggle, !displayShowKey); // Inverse logic for visual 'active' = 'Note Mode'
+    saveSettings();
 });
 
 function updateToggleBtn(btn, isActive) {
@@ -282,16 +315,33 @@ function updateDisplay(key, note) {
 }
 
 // Init
+loadSettings();
 initUI();
 initSampler(); // Start loading samples immediately
 // Set initial states
 updateSustainState();
 updateToggleBtn(noteLabelsToggle, showNoteLabels);
+// Apply initial visual state for note labels
+if (showNoteLabels) pianoContainer.classList.remove('hide-note-labels');
+else pianoContainer.classList.add('hide-note-labels');
+
 updateToggleBtn(keyLabelsToggle, showKeyLabels);
+// Apply initial visual state for key labels
+if (showKeyLabels) pianoContainer.classList.remove('hide-key-labels');
+else pianoContainer.classList.add('hide-key-labels');
+
 updateToggleBtn(highlightToggle, orangeMode);
-// Initial text for display toggle
-displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
-updateToggleBtn(displayModeToggle, false);
+// Apply initial visual state for orange mode
+if (orangeMode) document.body.classList.add('orange-mode');
+else document.body.classList.remove('orange-mode');
+
+// Initial text and state for display toggle
+if (displayShowKey) {
+    displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
+} else {
+    displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Note';
+}
+updateToggleBtn(displayModeToggle, !displayShowKey);
 
 
 /* --- Remap Modal Logic --- */
