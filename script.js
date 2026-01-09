@@ -57,6 +57,7 @@ const remapList = document.getElementById('remap-list');
 const remapSaveBtn = document.getElementById('remap-save-btn');
 const remapCancelBtn = document.getElementById('remap-cancel-btn');
 const remapResetBtn = document.getElementById('remap-reset-btn');
+const remapClearBtn = document.getElementById('remap-clear-btn');
 
 // Map for quick lookup
 let keyToNoteMap = {};
@@ -485,6 +486,13 @@ remapSaveBtn.addEventListener('click', () => {
 remapResetBtn.addEventListener('click', () => {
     if (confirm('Reset all key bindings to default?')) {
         tempKeyMap = JSON.parse(JSON.stringify(defaultKeyMap));
+        renderRemapList();
+    }
+});
+
+remapClearBtn.addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear ALL key bindings? Keys will produce no sound until remapped.')) {
+        tempKeyMap.forEach(item => item.key = '');
         renderRemapList();
     }
 });
