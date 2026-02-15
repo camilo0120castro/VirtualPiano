@@ -59,6 +59,11 @@ const remapCancelBtn = document.getElementById('remap-cancel-btn');
 const remapResetBtn = document.getElementById('remap-reset-btn');
 const remapClearBtn = document.getElementById('remap-clear-btn');
 const remapLoadBtn = document.getElementById('remap-load-btn');
+const remapSaveDropdownBtn = document.getElementById('remap-save-dropdown-btn');
+const saveDropdownMenu = document.getElementById('save-dropdown-menu');
+const saveJsonBtn = document.getElementById('save-json-btn');
+const loadMappingInput = document.getElementById('load-mapping-input');
+const toastNotification = document.getElementById('toast-notification');
 
 // Map for quick lookup
 let keyToNoteMap = {};
@@ -469,7 +474,28 @@ remapBtn.addEventListener('click', openRemapModal);
 
 remapCancelBtn.addEventListener('click', closeRemapModal);
 
-remapSaveBtn.addEventListener('click', () => {
+// Dropdown Toggle
+remapSaveDropdownBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    saveDropdownMenu.classList.toggle('hidden');
+});
+
+// Close dropdown when clicking elsewhere
+document.addEventListener('click', (e) => {
+    if (!saveDropdownMenu.classList.contains('hidden') && !e.target.closest('#remap-save-dropdown-btn')) {
+        saveDropdownMenu.classList.add('hidden');
+    }
+});
+
+function showToast(message) {
+    toastNotification.textContent = message;
+    toastNotification.classList.remove('hidden');
+    setTimeout(() => {
+        toastNotification.classList.add('hidden');
+    }, 3000);
+}
+
+function saveToStorage() {
     // Check conflicts
     const conflicts = document.querySelectorAll('.remap-input.conflict');
     if (conflicts.length > 0) {
@@ -482,6 +508,60 @@ remapSaveBtn.addEventListener('click', () => {
     rebuildKeyMap();
     initUI(); // Refresh main piano UI
     closeRemapModal();
+    showToast("Changes saved successfully!");
+}
+
+remapSaveBtn.addEventListener('click', saveToStorage);
+
+saveJsonBtn.addEventListener('click', () => {
+    // Check conflicts
+    const conflicts = document.querySelectorAll('.remap-input.conflict');
+    if (conflicts.length > 0) {
+        alert("Please resolve duplicate keys before saving.");
+        return;
+    }
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tempKeyMap, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "virtual-piano-keybindings.json");
+    document.body.appendChild(downloadAnchorNode); // required for firefox
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+
+    // Also save to storage to keep state valid
+    saveToStorage();
+    // Toast logic is inside saveToStorage, but we can override or let it emit.
+    // Since saveToStorage calls showToast, we are good.
+});
+
+remapLoadBtn.addEventListener('click', () => {
+    loadMappingInput.click();
+});
+
+loadMappingInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const loadedMap = JSON.parse(e.target.result);
+            if (Array.isArray(loadedMap) && loadedMap.every(item => 'note' in item && 'key' in item)) {
+                tempKeyMap = loadedMap;
+                renderRemapList();
+                showToast("Mapping loaded successfully!");
+            } else {
+                alert("Invalid key mapping file.");
+            }
+        } catch (error) {
+            console.error("Error parsing JSON:", error);
+            alert("Error parsing JSON file.");
+        }
+    };
+    reader.readAsText(file);
+    // Reset input so same file can be selected again
+    event.target.value = '';
 });
 
 remapResetBtn.addEventListener('click', () => {
@@ -498,10 +578,7 @@ remapClearBtn.addEventListener('click', () => {
     }
 });
 
-remapLoadBtn.addEventListener('click', () => {
-    console.log('Load Mapping clicked - Placeholder functionality');
-    alert('Load Mapping functionality coming soon!');
-});
+
 
 // "Press to Find" Logic
 window.addEventListener('keydown', (e) => {

@@ -76,9 +76,16 @@
             <h2>Key Bindings</h2>
 
             <div class="remap-header">
-                <button id="remap-save-btn" class="control-btn active">Save Changes</button>
+                <div class="split-btn-container">
+                    <button id="remap-save-btn" class="control-btn active split-main">Save Changes</button>
+                    <button id="remap-save-dropdown-btn" class="control-btn active split-arrow">▼</button>
+                    <div id="save-dropdown-menu" class="dropdown-menu hidden">
+                        <button id="save-json-btn" class="dropdown-item">Save as JSON</button>
+                    </div>
+                </div>
                 <button id="remap-reset-btn" class="control-btn">Reset to Default</button>
                 <button id="remap-load-btn" class="control-btn">Load Mapping</button>
+                <input type="file" id="load-mapping-input" accept=".json" style="display: none;">
             </div>
 
             <div class="remap-container">
@@ -95,6 +102,7 @@
         </div>
     </div>
 
+    <div id="toast-notification" class="toast hidden">Changes saved successfully!</div>
     <script src="script.js"></script>
 </body>
 
