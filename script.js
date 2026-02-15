@@ -113,6 +113,46 @@ function loadSettings() {
 }
 
 // Initialize UI
+// Helper to get consistent key ID
+function getKeyId(e) {
+    // If it's a Numpad key, use code (e.g., "Numpad1") to be independent of NumLock
+    if (e.location === 3) {
+        return e.code;
+    }
+    return e.key;
+}
+
+// Helper to format key for display
+function formatKeyDisplay(keyId) {
+    if (!keyId) return '';
+
+    // Numpad Handling
+    if (keyId.startsWith('Numpad')) {
+        const map = {
+            'NumpadDivide': 'Num /',
+            'NumpadMultiply': 'Num *',
+            'NumpadSubtract': 'Num -',
+            'NumpadAdd': 'Num +',
+            'NumpadEnter': 'Num Ent',
+            'NumpadDecimal': 'Num .',
+            'Numpad0': 'Num 0',
+            'Numpad1': 'Num 1',
+            'Numpad2': 'Num 2',
+            'Numpad3': 'Num 3',
+            'Numpad4': 'Num 4',
+            'Numpad5': 'Num 5',
+            'Numpad6': 'Num 6',
+            'Numpad7': 'Num 7',
+            'Numpad8': 'Num 8',
+            'Numpad9': 'Num 9'
+        };
+        return map[keyId] || keyId.replace('Numpad', 'Num ');
+    }
+
+    if (keyId === ' ') return 'Space';
+    return keyId;
+}
+
 // Initialize UI
 function initUI() {
     pianoContainer.innerHTML = ''; // Clear existing keys
@@ -137,9 +177,9 @@ function initUI() {
 
         const bindingSpan = document.createElement('span');
         bindingSpan.className = 'key-binding-label';
-        let displayKey = item.key === ' ' ? 'SPC' : item.key;
-        if (!item.key) displayKey = '';
-        bindingSpan.textContent = displayKey;
+
+        // Use formatter for display
+        bindingSpan.textContent = formatKeyDisplay(item.key);
 
         labelContainer.appendChild(noteLabel);
         labelContainer.appendChild(solfaggioLabel);
@@ -248,16 +288,20 @@ function updateSustainState() {
 // Global Event Listeners
 window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    const key = e.key;
+
+    // Use the robust key ID
+    const key = getKeyId(e);
     const note = keyToNoteMap[key];
+
     if (note) {
         playNote(note);
-        updateDisplay(key, note);
+        updateDisplay(formatKeyDisplay(key), note); // Use formatKeyDisplay for visualizer too
     }
 });
 
 window.addEventListener('keyup', (e) => {
-    const key = e.key;
+    // Use the robust key ID
+    const key = getKeyId(e);
     const note = keyToNoteMap[key];
     if (note) releaseNote(note);
 });
@@ -402,7 +446,10 @@ function renderRemapList() {
         const input = document.createElement('input');
         input.type = 'text';
         input.className = 'remap-input';
-        input.value = item.key;
+
+        // Use formatter for display value
+        input.value = formatKeyDisplay(item.key);
+
         input.readOnly = true; // Prevent typing, capture keydown instead
         input.dataset.index = index;
 
@@ -417,11 +464,12 @@ function renderRemapList() {
             const blacklist = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'Enter', 'Backspace', 'Delete'];
             if (blacklist.includes(e.key)) return;
 
-            const newKey = e.key;
+            // Use generic key ID (code for Numpad, key for others)
+            const newKey = getKeyId(e);
 
             tempKeyMap[index].key = newKey;
 
-            input.value = newKey;
+            input.value = formatKeyDisplay(newKey);
             input.blur(); // Remove focus after setting
 
             validateConflicts();
