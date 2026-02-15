@@ -257,6 +257,9 @@ function playNote(note) {
     const keyEl = document.querySelector(`.key[data-note="${note}"]`);
     if (keyEl) keyEl.classList.add('active');
 
+    // Add to history
+    addRecentNote(note);
+
     // Sampler triggerAttack
     synth.triggerAttack(note);
 }
@@ -268,6 +271,31 @@ function releaseNote(note) {
 
     // Sampler triggerRelease
     synth.triggerRelease(note);
+}
+
+// Recent Notes Logic
+let recentNotes = [];
+const recentNotesList = document.getElementById('recent-notes-list');
+
+function addRecentNote(note) {
+    if (recentNotes.length >= 10) {
+        recentNotes = []; // Clear batch on 11th note
+    }
+    recentNotes.push(note);
+    updateRecentNotesUI();
+}
+
+function updateRecentNotesUI() {
+    recentNotesList.innerHTML = '';
+    recentNotes.forEach(note => {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'recent-note';
+        if (note.includes('#')) {
+            noteEl.classList.add('sharp');
+        }
+        noteEl.textContent = note;
+        recentNotesList.appendChild(noteEl);
+    });
 }
 
 function updateSustainState() {
