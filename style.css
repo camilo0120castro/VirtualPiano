@@ -47,6 +47,11 @@ body {
     overflow: hidden;
 }
 
+/* Global Hidden Utility */
+.hidden {
+    display: none !important;
+}
+
 /* --- Layout & Header --- */
 .app-container {
     display: flex;
