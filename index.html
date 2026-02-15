@@ -74,20 +74,23 @@
     <div id="remap-overlay" class="overlay hidden">
         <div class="overlay-content remap-modal">
             <h2>Key Bindings</h2>
-            <button id="remap-clear-btn" class="control-btn"
-                style="align-self: flex-start; border-color: #ff5252; color: #ff5252; font-size: 0.8rem; padding: 0.3rem 0.8rem;">Clear
-                All</button>
+
+            <div class="remap-header">
+                <button id="remap-save-btn" class="control-btn active">Save Changes</button>
+                <button id="remap-reset-btn" class="control-btn">Reset to Default</button>
+                <button id="remap-load-btn" class="control-btn">Load Mapping</button>
+            </div>
+
             <div class="remap-container">
                 <div class="remap-list" id="remap-list">
                     <!-- Javascript will populate this -->
                 </div>
             </div>
-            <div class="remap-actions">
-                <button id="remap-reset-btn" class="control-btn">Reset to Default</button>
-                <div class="action-group">
-                    <button id="remap-cancel-btn" class="control-btn">Cancel</button>
-                    <button id="remap-save-btn" class="control-btn active">Save Changes</button>
-                </div>
+
+            <div class="remap-footer">
+                <button id="remap-clear-btn" class="control-btn" style="border-color: #ff5252; color: #ff5252;">Clear
+                    All</button>
+                <button id="remap-cancel-btn" class="control-btn">Cancel</button>
             </div>
         </div>
     </div>

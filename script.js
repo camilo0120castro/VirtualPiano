@@ -58,6 +58,7 @@ const remapSaveBtn = document.getElementById('remap-save-btn');
 const remapCancelBtn = document.getElementById('remap-cancel-btn');
 const remapResetBtn = document.getElementById('remap-reset-btn');
 const remapClearBtn = document.getElementById('remap-clear-btn');
+const remapLoadBtn = document.getElementById('remap-load-btn');
 
 // Map for quick lookup
 let keyToNoteMap = {};
@@ -495,6 +496,11 @@ remapClearBtn.addEventListener('click', () => {
         tempKeyMap.forEach(item => item.key = '');
         renderRemapList();
     }
+});
+
+remapLoadBtn.addEventListener('click', () => {
+    console.log('Load Mapping clicked - Placeholder functionality');
+    alert('Load Mapping functionality coming soon!');
 });
 
 // "Press to Find" Logic

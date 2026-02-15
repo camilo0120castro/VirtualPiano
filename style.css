@@ -410,6 +410,22 @@ body.orange-mode {
     border: 1px solid var(--neutral-surface);
 }
 
+.remap-header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 0.5rem;
+}
+
+.remap-footer {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--surface-light);
+}
+
 .remap-container {
     background: var(--bg-color);
     border-radius: 8px;
@@ -533,16 +549,4 @@ body.orange-mode {
 .clear-key-btn:hover {
     color: #ff5252;
     background: rgba(255, 82, 82, 0.1);
-}
-
-.remap-actions {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 1rem;
-    border-top: 1px solid var(--surface-light);
-}
-
-.action-group {
-    display: flex;
-    gap: 0.5rem;
 }
