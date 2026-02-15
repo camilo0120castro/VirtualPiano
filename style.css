@@ -644,13 +644,14 @@ body.orange-mode {
 
 /* --- Recent Notes History --- */
 .recent-notes-container {
-    padding: 0.5rem 2rem;
+    padding: 0 2rem;
     background-color: var(--neutral-surface);
     border-bottom: 1px solid var(--surface-light);
-    height: 60px;
+    height: 30px;
     display: flex;
     align-items: center;
     overflow: hidden;
+    opacity: 0.5;
 }
 
 #recent-notes-list {
@@ -663,12 +664,12 @@ body.orange-mode {
 .recent-note {
     background-color: var(--surface-light);
     color: var(--text-primary);
-    padding: 0.5rem 0.8rem;
-    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
     font-family: 'Inter', sans-serif;
     font-weight: 600;
-    font-size: 0.9rem;
-    min-width: 40px;
+    font-size: 0.75rem;
+    min-width: 30px;
     text-align: center;
     border: 1px solid var(--text-secondary);
     animation: fadeIn 0.2s ease-out;
