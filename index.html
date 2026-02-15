@@ -7,6 +7,10 @@
     <title>Premium Virtual Piano</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 
@@ -32,23 +36,40 @@
                         <span class="indicator"></span> Solfaggio
                     </button>
                 </div>
-                <button id="highlight-toggle" class="control-btn" aria-pressed="false" title="Use Orange Highlight">
-                    <span class="indicator"></span> Orange
-                </button>
-                <button id="remap-btn" class="control-btn" title="Remap Keys">
-                    <span class="indicator"></span> Remap Keys
-                </button>
-                <button id="display-mode-toggle" class="control-btn" aria-pressed="false"
-                    title="Toggle Visualizer Mode">
-                    <span class="indicator"></span> Show: Key
-                </button>
-            </div>
+                <div class="header-controls">
+                    <button id="remap-btn" class="control-btn">Remap Keys</button>
+                </div>
         </header>
 
         <section class="visualizer">
-            <div class="computer-keyboard-display" id="computer-keyboard">
-                <div class="instruction">Press keys on your keyboard to play</div>
-                <div class="last-key-display" id="last-key-display"></div>
+            <!-- Sheet Music Viewer Container -->
+            <div id="sheet-music-viewer" class="sheet-music-viewer">
+                <div class="sheet-toolbar">
+                    <div class="file-inputs">
+                        <label for="sheet-upload" class="custom-file-upload">
+                            Upload File
+                        </label>
+                        <input id="sheet-upload" type="file" accept=".pdf, .png, .jpg, .jpeg" />
+
+                        <input type="text" id="sheet-url-input" placeholder="Paste Image/PDF URL" />
+                        <button id="load-url-btn">Load</button>
+                    </div>
+                    <div class="zoom-controls">
+                        <button id="prev-page-btn" disabled>Prev</button>
+                        <span id="page-num">Page 1 / 1</span>
+                        <button id="next-page-btn" disabled>Next</button>
+                        <button id="zoom-out-btn">-</button>
+                        <button id="zoom-in-btn">+</button>
+                    </div>
+                </div>
+                <div class="sheet-display-area" id="sheet-display-area">
+                    <div class="sheet-placeholder">
+                        <p>Upload a PDF/Image or Paste a URL</p>
+                        <p class="sub-text">(Supports IMSLP PDFs via Upload)</p>
+                    </div>
+                    <canvas id="pdf-render"></canvas>
+                    <img id="img-render" class="hidden" />
+                </div>
             </div>
         </section>
 

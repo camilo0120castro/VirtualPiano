@@ -44,9 +44,8 @@ const sustainToggle = document.getElementById('sustain-toggle');
 const noteLabelsToggle = document.getElementById('note-labels-toggle');
 const keyLabelsToggle = document.getElementById('key-labels-toggle');
 const solfaggioToggle = document.getElementById('solfaggio-toggle');
-const highlightToggle = document.getElementById('highlight-toggle');
-const displayModeToggle = document.getElementById('display-mode-toggle');
-const lastKeyDisplay = document.getElementById('last-key-display');
+const displayModeToggle = null; // Removed
+const highlightToggle = null; // Removed
 const startBtn = document.getElementById('start-btn');
 const overlay = document.getElementById('start-overlay');
 
@@ -331,7 +330,7 @@ window.addEventListener('keydown', (e) => {
 
     if (note) {
         playNote(note);
-        updateDisplay(formatKeyDisplay(key), note); // Use formatKeyDisplay for visualizer too
+        // Display update removed
     }
 });
 
@@ -375,27 +374,6 @@ solfaggioToggle.addEventListener('click', () => {
     saveSettings();
 });
 
-highlightToggle.addEventListener('click', () => {
-    orangeMode = !orangeMode;
-    updateToggleBtn(highlightToggle, orangeMode);
-    if (orangeMode) document.body.classList.add('orange-mode');
-    else document.body.classList.remove('orange-mode');
-    saveSettings();
-});
-
-displayModeToggle.addEventListener('click', () => {
-    displayShowKey = !displayShowKey;
-    // visual state update
-    if (displayShowKey) {
-        displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
-    } else {
-        displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Note';
-    }
-    // Update button visual state to reflect change
-    updateToggleBtn(displayModeToggle, !displayShowKey); // Inverse logic for visual 'active' = 'Note Mode'
-    saveSettings();
-});
-
 function updateToggleBtn(btn, isActive) {
     if (isActive) {
         btn.classList.add('active');
@@ -406,51 +384,220 @@ function updateToggleBtn(btn, isActive) {
     }
 }
 
-function updateDisplay(key, note) {
-    // Logic: if displayShowKey is true, show key. Else show note.
-    const text = displayShowKey ? key : note;
-    lastKeyDisplay.textContent = text;
-    lastKeyDisplay.classList.add('active');
-
-    // Clear timeout
-    setTimeout(() => {
-        lastKeyDisplay.classList.remove('active');
-    }, 100);
-}
-
 // Init
 loadSettings();
 initUI();
 initSampler(); // Start loading samples immediately
 // Set initial states
 updateSustainState();
-updateToggleBtn(noteLabelsToggle, showNoteLabels);
-// Apply initial visual state for note labels
-if (showNoteLabels) pianoContainer.classList.remove('hide-note-labels');
-else pianoContainer.classList.add('hide-note-labels');
-
-updateToggleBtn(keyLabelsToggle, showKeyLabels);
-// Apply initial visual state for key labels
-if (showKeyLabels) pianoContainer.classList.remove('hide-key-labels');
-else pianoContainer.classList.add('hide-key-labels');
 
 updateToggleBtn(solfaggioToggle, showSolfaggio);
 // Apply initial visual state for solfaggio labels
 if (showSolfaggio) pianoContainer.classList.remove('hide-solfaggio-labels');
 else pianoContainer.classList.add('hide-solfaggio-labels');
 
-updateToggleBtn(highlightToggle, orangeMode);
-// Apply initial visual state for orange mode
-if (orangeMode) document.body.classList.add('orange-mode');
-else document.body.classList.remove('orange-mode');
+// --- Sheet Music Viewer Logic ---
+const toggleVisualizerBtn = document.getElementById('toggle-visualizer-btn');
+const computerKeyboardDisplay = document.getElementById('computer-keyboard');
+const sheetMusicViewer = document.getElementById('sheet-music-viewer');
 
-// Initial text and state for display toggle
-if (displayShowKey) {
-    displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Key';
-} else {
-    displayModeToggle.innerHTML = '<span class="indicator"></span> Show: Note';
+const sheetUpload = document.getElementById('sheet-upload');
+const sheetUrlInput = document.getElementById('sheet-url-input');
+const loadUrlBtn = document.getElementById('load-url-btn');
+
+const prevPageBtn = document.getElementById('prev-page-btn');
+const nextPageBtn = document.getElementById('next-page-btn');
+const pageNumSpan = document.getElementById('page-num');
+const zoomOutBtn = document.getElementById('zoom-out-btn');
+const zoomInBtn = document.getElementById('zoom-in-btn');
+
+const canvas = document.getElementById('pdf-render');
+const ctx = canvas.getContext('2d');
+const imgRender = document.getElementById('img-render');
+const sheetPlaceholder = document.querySelector('.sheet-placeholder');
+
+let pdfDoc = null;
+let pageNum = 1;
+let pageRendering = false;
+let pageNumPending = null;
+let scale = 1.0;
+
+// Toggle Mode
+if (toggleVisualizerBtn) {
+    toggleVisualizerBtn.addEventListener('click', () => {
+        if (computerKeyboardDisplay.classList.contains('hidden')) { // If sheet music is visible
+            computerKeyboardDisplay.classList.remove('hidden');
+            sheetMusicViewer.classList.add('hidden');
+        } else { // If keyboard is visible
+            computerKeyboardDisplay.classList.add('hidden');
+            sheetMusicViewer.classList.remove('hidden');
+        }
+    });
 }
-updateToggleBtn(displayModeToggle, !displayShowKey);
+
+// PDF.js Rendering
+function renderPage(num) {
+    pageRendering = true;
+
+    // Fetch page
+    pdfDoc.getPage(num).then(function (page) {
+        let viewport = page.getViewport({ scale: scale });
+
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderContext = {
+            canvasContext: ctx,
+            viewport: viewport
+        };
+        const renderTask = page.render(renderContext);
+
+        // Wait for render to finish
+        renderTask.promise.then(function () {
+            pageRendering = false;
+            if (pageNumPending !== null) {
+                renderPage(pageNumPending);
+                pageNumPending = null;
+            }
+            // Update page counters
+            pageNumSpan.textContent = `Page ${num} / ${pdfDoc.numPages}`;
+
+            // Update button states
+            prevPageBtn.disabled = num <= 1;
+            nextPageBtn.disabled = num >= pdfDoc.numPages;
+        });
+    });
+}
+
+function queueRenderPage(num) {
+    if (pageRendering) {
+        pageNumPending = num;
+    } else {
+        renderPage(num);
+    }
+}
+
+function onPrevPage() {
+    if (pageNum <= 1) return;
+    pageNum--;
+    queueRenderPage(pageNum);
+}
+
+function onNextPage() {
+    if (pageNum >= pdfDoc.numPages) return;
+    pageNum++;
+    queueRenderPage(pageNum);
+}
+
+function onZoomIn() {
+    scale += 0.2;
+    if (pdfDoc) queueRenderPage(pageNum);
+    if (!imgRender.classList.contains('hidden') && imgRender.src) {
+        imgRender.style.transform = `scale(${scale})`; // Simple image zoom
+    }
+}
+
+function onZoomOut() {
+    if (scale <= 0.4) return;
+    scale -= 0.2;
+    if (pdfDoc) queueRenderPage(pageNum);
+    if (!imgRender.classList.contains('hidden') && imgRender.src) {
+        imgRender.style.transform = `scale(${scale})`;
+    }
+}
+
+// Event Listeners for PDF Controls
+prevPageBtn.addEventListener('click', onPrevPage);
+nextPageBtn.addEventListener('click', onNextPage);
+zoomInBtn.addEventListener('click', onZoomIn);
+zoomOutBtn.addEventListener('click', onZoomOut);
+
+// File Upload Handler
+sheetUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const fileReader = new FileReader();
+
+    if (file.type === 'application/pdf') {
+        fileReader.onload = function () {
+            const typedarray = new Uint8Array(this.result);
+
+            // Hide image, show canvas
+            imgRender.classList.add('hidden');
+            canvas.classList.remove('hidden');
+            sheetPlaceholder.classList.add('hidden');
+
+            pdfjsLib.getDocument(typedarray).promise.then(function (pdfDoc_) {
+                pdfDoc = pdfDoc_;
+                pageNum = 1;
+                renderPage(pageNum);
+                showToast("PDF Loaded!");
+            });
+        };
+        fileReader.readAsArrayBuffer(file);
+    } else if (file.type.startsWith('image/')) {
+        fileReader.onload = function () {
+            // Hide canvas, show image
+            canvas.classList.add('hidden');
+            imgRender.classList.remove('hidden');
+            sheetPlaceholder.classList.add('hidden');
+
+            imgRender.src = this.result;
+            showToast("Image Loaded!");
+
+            // Allow Zoom for image
+            imgRender.style.transformOrigin = "top center";
+            scale = 1.0;
+            imgRender.style.transform = `scale(${scale})`;
+        };
+        fileReader.readAsDataURL(file);
+    } else {
+        alert("Unsupported file type. Please upload PDF or Image.");
+    }
+});
+
+// URL Handler
+loadUrlBtn.addEventListener('click', () => {
+    const url = sheetUrlInput.value.trim();
+    if (!url) return;
+
+    const isPdf = url.toLowerCase().endsWith('.pdf');
+
+    if (isPdf) {
+        // Hide image, show canvas
+        imgRender.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        sheetPlaceholder.classList.add('hidden');
+
+        pdfjsLib.getDocument(url).promise.then(function (pdfDoc_) {
+            pdfDoc = pdfDoc_;
+            pageNum = 1;
+            renderPage(pageNum);
+            showToast("PDF Loaded from URL!");
+        }).catch(err => {
+            console.error(err);
+            alert("Unable to load PDF from URL. This website (CORS) blocks direct access.\n\nPlease DOWNLOAD the PDF to your computer and use the 'Upload File' button instead.");
+        });
+    } else {
+        // Assume image
+        canvas.classList.add('hidden');
+        imgRender.classList.remove('hidden');
+        sheetPlaceholder.classList.add('hidden');
+
+        imgRender.src = url;
+        imgRender.onerror = () => {
+            alert("Error loading image. Check URL or CORS settings. Try downloading it first.");
+        };
+
+        // Reset Zoom
+        imgRender.style.transformOrigin = "top center";
+        scale = 1.0;
+        imgRender.style.transform = `scale(${scale})`;
+
+        showToast("Image Loaded from URL!");
+    }
+});
 
 
 /* --- Remap Modal Logic --- */
