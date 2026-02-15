@@ -275,6 +275,7 @@ function releaseNote(note) {
 
 // Recent Notes Logic
 let recentNotes = [];
+let recentNotesTimeout; // Timer variable
 const recentNotesList = document.getElementById('recent-notes-list');
 
 function addRecentNote(note) {
@@ -283,6 +284,13 @@ function addRecentNote(note) {
     }
     recentNotes.push(note);
     updateRecentNotesUI();
+
+    // Reset Timer
+    clearTimeout(recentNotesTimeout);
+    recentNotesTimeout = setTimeout(() => {
+        recentNotes = [];
+        updateRecentNotesUI();
+    }, 5000); // 5 seconds
 }
 
 function updateRecentNotesUI() {
