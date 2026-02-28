@@ -652,6 +652,8 @@ body.orange-mode {
     align-items: center;
     overflow: hidden;
     opacity: 0.5;
+    flex-shrink: 0;
+    /* Prevent collapsing */
 }
 
 #recent-notes-list {
