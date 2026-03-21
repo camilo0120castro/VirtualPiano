@@ -821,3 +821,113 @@ body.orange-mode {
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     display: block;
 }
+
+/* --- Viewer Toggle --- */
+.viewer-toggle-container {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 8px 0 4px;
+    background-color: var(--bg-color);
+    flex-shrink: 0;
+}
+
+.viewer-btn {
+    padding: 6px 18px;
+    border: 1px solid var(--text-secondary);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.viewer-btn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+}
+
+.viewer-btn.active {
+    background: var(--primary-faint);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* --- Viewer Panels --- */
+.viewer-panel {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* --- YouTube Viewer --- */
+#video-viewer-container {
+    background-color: var(--neutral-surface);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+#youtube-input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--surface-light);
+    flex-shrink: 0;
+}
+
+#youtube-url-input {
+    flex: 1;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid var(--surface-light);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+#youtube-url-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+#load-youtube-btn {
+    background-color: var(--primary-faint);
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+#load-youtube-btn:hover {
+    background-color: var(--primary-color);
+    color: #000;
+}
+
+#youtube-embed-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: #1e1e1e;
+    min-height: 0;
+}
+
+#youtube-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}

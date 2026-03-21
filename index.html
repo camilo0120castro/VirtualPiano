@@ -45,9 +45,19 @@
             <div id="recent-notes-list"></div>
         </section>
 
+        <!-- Viewer Toggle Controls -->
+        <div id="viewer-toggle" class="viewer-toggle-container">
+            <button id="btn-pdf" class="viewer-btn active" onclick="switchViewer('pdf')">
+                🎼 Sheet Music
+            </button>
+            <button id="btn-video" class="viewer-btn" onclick="switchViewer('video')">
+                🎥 Video Tutorial
+            </button>
+        </div>
+
         <section class="visualizer">
-            <!-- Sheet Music Viewer Container -->
-            <div id="sheet-music-viewer" class="sheet-music-viewer">
+            <!-- PDF Sheet Music Viewer (existing) -->
+            <div id="pdf-viewer-container" class="viewer-panel sheet-music-viewer">
                 <div class="sheet-toolbar">
                     <div class="file-inputs">
                         <label for="sheet-upload" class="custom-file-upload">
@@ -73,6 +83,32 @@
                     </div>
                     <canvas id="pdf-render"></canvas>
                     <img id="img-render" class="hidden" />
+                </div>
+            </div>
+
+            <!-- YouTube Video Viewer (new) -->
+            <div id="video-viewer-container" class="viewer-panel" style="display:none;">
+                <div id="youtube-input-bar">
+                    <input
+                        type="text"
+                        id="youtube-url-input"
+                        placeholder="Paste a YouTube URL or video ID…"
+                    />
+                    <button id="load-youtube-btn">Load Video</button>
+                </div>
+                <div id="youtube-embed-wrapper">
+                    <div id="youtube-placeholder" class="sheet-placeholder">
+                        <p>🎥 Enter a YouTube URL above</p>
+                        <p class="sub-text">Supports full URLs, short links, and plain video IDs</p>
+                    </div>
+                    <iframe
+                        id="youtube-iframe"
+                        src=""
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        class="hidden"
+                    ></iframe>
                 </div>
             </div>
         </section>

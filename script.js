@@ -399,7 +399,7 @@ else pianoContainer.classList.add('hide-solfaggio-labels');
 // --- Sheet Music Viewer Logic ---
 const toggleVisualizerBtn = document.getElementById('toggle-visualizer-btn');
 const computerKeyboardDisplay = document.getElementById('computer-keyboard');
-const sheetMusicViewer = document.getElementById('sheet-music-viewer');
+const sheetMusicViewer = document.getElementById('pdf-viewer-container');
 
 const sheetUpload = document.getElementById('sheet-upload');
 const sheetUrlInput = document.getElementById('sheet-url-input');
@@ -870,3 +870,77 @@ function getSolfaggioName(note) {
 
     return map[base] || '';
 }
+
+// --- Viewer Toggle Logic ---
+
+function switchViewer(mode) {
+    const pdfContainer = document.getElementById('pdf-viewer-container');
+    const videoContainer = document.getElementById('video-viewer-container');
+    const btnPdf = document.getElementById('btn-pdf');
+    const btnVideo = document.getElementById('btn-video');
+
+    if (mode === 'pdf') {
+        pdfContainer.style.display = '';   // revert to flex (set by .viewer-panel)
+        videoContainer.style.display = 'none';
+        btnPdf.classList.add('active');
+        btnVideo.classList.remove('active');
+    } else if (mode === 'video') {
+        pdfContainer.style.display = 'none';
+        videoContainer.style.display = '';  // revert to flex
+        btnVideo.classList.add('active');
+        btnPdf.classList.remove('active');
+    }
+
+    // Persist choice
+    localStorage.setItem('viewerMode', mode);
+}
+
+// Restore saved viewer mode on load
+(function restoreViewerMode() {
+    const saved = localStorage.getItem('viewerMode');
+    if (saved === 'video') switchViewer('video');
+})();
+
+// YouTube URL Parser
+function extractYouTubeId(input) {
+    const patterns = [
+        /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+        /^([a-zA-Z0-9_-]{11})$/   // Raw video ID
+    ];
+    for (const pattern of patterns) {
+        const match = input.match(pattern);
+        if (match) return match[1];
+    }
+    return null;
+}
+
+// Load YouTube video into the iframe
+function loadYouTubeVideo() {
+    const input = document.getElementById('youtube-url-input').value.trim();
+    const videoId = extractYouTubeId(input);
+
+    if (!videoId) {
+        showToast('❌ Invalid YouTube URL or Video ID.');
+        return;
+    }
+
+    const iframe = document.getElementById('youtube-iframe');
+    const placeholder = document.getElementById('youtube-placeholder');
+
+    // Use privacy-enhanced domain
+    iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
+    iframe.classList.remove('hidden');
+    if (placeholder) placeholder.classList.add('hidden');
+
+    showToast('🎥 Video loaded!');
+}
+
+// Wire up the "Load Video" button
+document.getElementById('load-youtube-btn').addEventListener('click', loadYouTubeVideo);
+
+// Also allow pressing Enter in the URL input
+document.getElementById('youtube-url-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadYouTubeVideo();
+});
